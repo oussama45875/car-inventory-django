@@ -1,0 +1,111 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Inventaire des voitures{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold">🚗 Inventaire</h2>
+  <a href="{% url 'car_create' %}" class="btn btn-primary">
+    <i class="bi bi-plus-circle"></i> Ajouter une voiture
+  </a>
+</div>
+
+<!-- SEARCH FORM -->
+<div class="card mb-4 p-3">
+  <form method="GET" action="{% url 'car_list' %}">
+    <div class="input-group">
+      <input type="text" name="q" class="form-control" placeholder="Rechercher par marque ou modèle..." value="{{ query }}">
+      <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Rechercher</button>
+      {% if query %}
+        <a href="{% url 'car_list' %}" class="btn btn-outline-secondary">✕ Effacer</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+{% if query %}
+  <p class="text-muted">Résultats pour : <strong>{{ query }}</strong> — {{ page_obj.paginator.count }} résultat(s)</p>
+{% endif %}
+
+<!-- TABLE -->
+{% if page_obj %}
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Marque</th>
+          <th>Modèle</th>
+          <th>Année</th>
+          <th>Prix (TND)</th>
+          <th>Carburant</th>
+          <th>Kilométrage</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for car in page_obj %}
+        <tr>
+          <td>{{ car.pk }}</td>
+          <td><strong>{{ car.brand }}</strong></td>
+          <td>{{ car.model }}</td>
+          <td>{{ car.year }}</td>
+          <td>{{ car.price }} TND</td>
+          <td>
+            {% if car.fuel == 'essence' %}<span class="badge bg-warning text-dark badge-fuel">Essence</span>
+            {% elif car.fuel == 'diesel' %}<span class="badge bg-secondary badge-fuel">Diesel</span>
+            {% elif car.fuel == 'electrique' %}<span class="badge bg-success badge-fuel">Électrique</span>
+            {% else %}<span class="badge bg-info text-dark badge-fuel">Hybride</span>
+            {% endif %}
+          </td>
+          <td>{{ car.mileage }} km</td>
+          <td>
+            <a href="{% url 'car_update' car.pk %}" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <a href="{% url 'car_delete' car.pk %}" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-trash"></i>
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- PAGINATION -->
+{% if page_obj.has_other_pages %}
+<nav class="mt-4 d-flex justify-content-center">
+  <ul class="pagination">
+    {% if page_obj.has_previous %}
+      <li class="page-item">
+        <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}">« Précédent</a>
+      </li>
+    {% endif %}
+
+    {% for num in page_obj.paginator.page_range %}
+      <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+        <a class="page-link" href="?page={{ num }}&q={{ query }}">{{ num }}</a>
+      </li>
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+      <li class="page-item">
+        <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}">Suivant »</a>
+      </li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+
+{% else %}
+  <div class="text-center py-5 text-muted">
+    <div style="font-size:4rem;">🔍</div>
+    <h4>Aucune voiture trouvée.</h4>
+    <a href="{% url 'car_create' %}" class="btn btn-primary mt-3">Ajouter la première voiture</a>
+  </div>
+{% endif %}
+
+{% endblock %}
